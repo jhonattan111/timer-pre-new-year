@@ -1,0 +1,9 @@
+services:
+  timer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: timer-contar
+    ports:
+      - "9090:80"
+    restart: unless-stopped

@@ -35,7 +35,12 @@
       align-items: center;
       justify-content: center;
       font-family: 'Montserrat', sans-serif;
-      background: radial-gradient(ellipse at 50% 30%, #280d0b 0%, #0e0503 70%);
+      /* ── fallback Brasil: verde escuro + azul escuro + toque amarelo ── */
+      background:
+        radial-gradient(ellipse at 20% 60%, rgba(0, 100, 35, 0.55) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 40%, rgba(0, 39, 118, 0.45) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 10%, rgba(200, 160, 0, 0.25) 0%, transparent 45%),
+        #050e09;
       overflow-x: hidden;
       position: relative;
     }
@@ -55,31 +60,49 @@
         var(--br-blue)   66%, var(--br-blue)   100%);
     }
 
-    /* ===== FIELD LINES OVERLAY ===== */
+    /* ===== DIAGONAL FIELD LINES — cores do Brasil ===== */
     body::before {
       content: '';
       position: fixed; inset: 0;
       background: repeating-linear-gradient(
-        0deg,
-        transparent 0px, transparent 80px,
-        rgba(0, 156, 59, 0.025) 80px, rgba(0, 156, 59, 0.025) 160px
+        135deg,
+        transparent           0px, transparent           90px,
+        rgba(0,156,59,0.045) 90px, rgba(0,156,59,0.045)  92px,
+        transparent          92px, transparent           180px,
+        rgba(255,215,0,0.03) 180px, rgba(255,215,0,0.03) 182px,
+        transparent          182px, transparent          270px,
+        rgba(0,39,118,0.04)  270px, rgba(0,39,118,0.04)  272px
       );
       pointer-events: none;
       z-index: 0;
     }
 
-    /* ===== FLOATING BACKGROUND BALLS ===== */
+    /* ===== GIF BACKGROUND ===== */
+    #gif-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        url('assets/bandeira_brasil_flamulando.gif') center center / cover no-repeat;
+    }
+
+    #video-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.87);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* ===== BACKGROUND BALLS — animadas via JS physics ===== */
     .bg-ball {
       position: fixed;
-      font-size: clamp(1.2rem, 3vw, 2.5rem);
-      opacity: 0.06;
+      opacity: 0.11;
       pointer-events: none;
       z-index: 0;
-      animation: floatUp linear infinite;
-    }
-    @keyframes floatUp {
-      from { transform: translateY(110vh) rotate(0deg); }
-      to   { transform: translateY(-10vh)  rotate(720deg); }
+      user-select: none;
+      will-change: transform;
+      transform-origin: center center;
     }
 
     /* ===== MAIN CONTAINER ===== */
@@ -141,18 +164,7 @@
       margin-bottom: 2.8rem;
     }
 
-    /* ===== BALL ICON ===== */
-    .ball-icon {
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      display: inline-block;
-      animation: ballBounce 1.8s ease-in-out infinite;
-      margin-bottom: 1.4rem;
-    }
-    @keyframes ballBounce {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50%       { transform: translateY(-18px) rotate(180deg); }
-    }
-
+    /* ===== BALL ICON — squash & stretch com gravidade ===== */
     /* ===== COUNTDOWN ROW ===== */
     .countdown {
       display: flex;
@@ -311,20 +323,16 @@
 </head>
 <body>
 
+  <!-- GIF background -->
+  <div id="gif-bg"></div>
+  <div id="video-overlay"></div>
+
   <!-- Decorative stripes -->
   <div class="stripe-top"></div>
   <div class="stripe-bottom"></div>
   <div class="glow-ring"></div>
 
-  <!-- Floating background balls -->
-  <span class="bg-ball" style="left:4%;  animation-duration:17s; animation-delay:0s">⚽</span>
-  <span class="bg-ball" style="left:14%; animation-duration:22s; animation-delay:-6s">⚽</span>
-  <span class="bg-ball" style="left:28%; animation-duration:19s; animation-delay:-11s">⚽</span>
-  <span class="bg-ball" style="left:45%; animation-duration:25s; animation-delay:-4s">⚽</span>
-  <span class="bg-ball" style="left:60%; animation-duration:15s; animation-delay:-9s">⚽</span>
-  <span class="bg-ball" style="left:74%; animation-duration:21s; animation-delay:-2s">⚽</span>
-  <span class="bg-ball" style="left:88%; animation-duration:18s; animation-delay:-14s">⚽</span>
-  <span class="bg-ball" style="left:96%; animation-duration:24s; animation-delay:-7s">⚽</span>
+  <!-- Floating background balls — criadas via JS com física -->
 
   <!-- Main content -->
   <div class="container">
@@ -335,10 +343,7 @@
     </div>
 
     <!-- Badge -->
-    <div class="badge">🏆 FIFA World Cup 2026 🏆</div>
-
-    <!-- Bouncing ball -->
-    <div class="ball-icon">⚽</div>
+    <div class="badge">🏆 CONTAR CONSULTORIA 13 ANOS 🏆</div>
 
     <!-- Title -->
     <h1 class="heading">FESTA <span class="accent">COPA DO MUNDO</span></h1>
@@ -385,7 +390,7 @@
 
     <!-- Shown when timer reaches zero -->
     <div class="goal-message" id="goalMessage">
-      <div class="goal-text">🇧🇷 GOOOL! 🏆</div>
+      <div class="goal-text"><img src="assets/bandeira_brasil_emoji.jpeg" alt="Brasil" style="height:0.85em;vertical-align:middle;border-radius:4px;"> GOOOL! 🏆</div>
       <div class="goal-sub">É HOJE! BORA BRASIL!</div>
     </div>
 
@@ -393,7 +398,7 @@
     <div class="event-info">
       <span>🗓️ <span class="highlight" id="eventDateDisplay"></span></span>
       <span>🕐 <span class="highlight" id="eventTimeDisplay"></span> (Horário de Brasília)</span>
-      <span>🇧🇷 Brasil</span>
+      <span><img src="assets/bandeira_brasil_emoji.jpeg" alt="Brasil" style="height:1.1em;vertical-align:middle;border-radius:3px;"> Brasil</span>
     </div>
 
   </div><!-- /container -->
@@ -401,14 +406,16 @@
   <script>
     // =============================================================
     //  ⚽  CONFIGURAÇÃO DA DATA DA FESTA  ⚽
+    //  ⚽  CONFIGURAÇÃO DA DATA DA FESTA  ⚽
     //
     //  Informe a data e hora no horário de Brasília (GMT-3).
     //  Formato: "YYYY-MM-DDTHH:MM:SS"
     //
-    //  Exemplo: festa no dia 14/06/2026 às 15h00 de Brasília
-    //  → "2026-06-14T15:00:00"
+    //  Exemplo: festa no dia 19/06/2026 às 19h00 de Brasília
+    //  → "2026-06-19T19:00:00"
     // =============================================================
-    const FESTA_DATA_BRASILIA = "2026-06-14T15:00:00";
+    // const FESTA_DATA_BRASILIA = "2026-06-19T19:00:00";
+    const FESTA_DATA_BRASILIA = "2026-06-19T19:00:00";
 
     // O sufixo "-03:00" garante a conversão correta para UTC,
     // independente do fuso do servidor (GMT+0) ou do navegador do usuário.
@@ -473,6 +480,101 @@
 
     tick();
     setInterval(tick, 500);
+
+    // =============================================================
+    //  ⚽  BOLAS DE FUNDO COM FÍSICA  ⚽
+    // =============================================================
+    (function () {
+      // ── Constantes físicas ──────────────────────────────────────
+      const GRAVITY        = 0.38;  // px/frame² — gravidade
+      const RESTITUTION_Y  = 0.78;  // energia mantida no quique vertical
+      const RESTITUTION_X  = 0.97;  // energia mantida no quique lateral (quase sem perda)
+      const MIN_VY         = 6.0;   // velocidade vertical mínima após quique
+      const VX_MIN         = 6;     // velocidade horizontal mínima absoluta
+      const VX_MAX         = 13;    // velocidade horizontal máxima inicial
+      const COUNT          = 9;
+      // ────────────────────────────────────────────────────────────
+
+      // Gera vx com sinal aleatório e garante mínimo absoluto
+      function randVx() {
+        const mag = VX_MIN + Math.random() * (VX_MAX - VX_MIN);
+        return Math.random() < 0.5 ? mag : -mag;
+      }
+
+      const balls = [];
+
+      for (let i = 0; i < COUNT; i++) {
+        const size = 28 + Math.random() * 28;   // 28–56 px
+        const el   = document.createElement('span');
+        el.className   = 'bg-ball';
+        el.textContent = '⚽';
+        el.style.fontSize = size + 'px';
+        document.body.appendChild(el);
+
+        balls.push({
+          el,
+          half: size * 0.44,
+          x:   Math.random() * window.innerWidth,
+          y:   Math.random() * window.innerHeight * 0.6 + 30,
+          vx:  randVx(),
+          vy:  Math.random() * 4 + 1,
+          rot: Math.random() * 360
+        });
+      }
+
+      function physicsStep() {
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+
+        for (const b of balls) {
+          // Integração de Euler
+          b.vy  += GRAVITY;
+          b.x   += b.vx;
+          b.y   += b.vy;
+          // Rotação: proporcional à velocidade horizontal + sinal correto
+          b.rot += b.vx * 1.8;
+
+          // ── Chão ──────────────────────────────────────────────
+          if (b.y + b.half >= H) {
+            b.y  = H - b.half;
+            b.vy = -Math.abs(b.vy) * RESTITUTION_Y;
+            // injetar energia mínima se quase parou verticalmente
+            if (Math.abs(b.vy) < MIN_VY) b.vy = -(MIN_VY + Math.random() * 4);
+            // sem atrito horizontal no chão — a bola mantém todo o vx
+          }
+
+          // ── Teto ──────────────────────────────────────────────
+          if (b.y - b.half <= 0) {
+            b.y  = b.half;
+            b.vy = Math.abs(b.vy) * 0.8;
+          }
+
+          // ── Parede esquerda ───────────────────────────────────
+          if (b.x - b.half <= 0) {
+            b.x  = b.half;
+            b.vx = Math.abs(b.vx) * RESTITUTION_X;
+            // garante que nunca fique lenta demais horizontalmente
+            if (b.vx < VX_MIN) b.vx = VX_MIN;
+          }
+
+          // ── Parede direita ────────────────────────────────────
+          if (b.x + b.half >= W) {
+            b.x  = W - b.half;
+            b.vx = -Math.abs(b.vx) * RESTITUTION_X;
+            if (Math.abs(b.vx) < VX_MIN) b.vx = -VX_MIN;
+          }
+
+          b.el.style.left      = b.x + 'px';
+          b.el.style.top       = b.y + 'px';
+          b.el.style.transform = `translate(-50%,-50%) rotate(${b.rot}deg)`;
+        }
+
+        requestAnimationFrame(physicsStep);
+      }
+
+      requestAnimationFrame(physicsStep);
+    })();
+    // =============================================================
   </script>
 
 </body>
