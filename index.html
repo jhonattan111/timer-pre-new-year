@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Festa Copa do Mundo · Contar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ===== TOKENS ===== */
+    :root {
+      --brand-red:    #97110d;
+      --brand-gray:   #87868a;
+      --br-green:     #009C3B;
+      --br-yellow:    #FFD700;
+      --br-blue:      #002776;
+      --dark-bg:      #0e0503;
+      --card-bg:      #1c0806;
+      --card-border:  rgba(151, 17, 13, 0.6);
+    }
+
+    /* ===== BASE ===== */
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(ellipse at 50% 30%, #280d0b 0%, #0e0503 70%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ===== STRIPE DECORATIONS ===== */
+    .stripe-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 100;
+      background: linear-gradient(90deg,
+        var(--brand-red) 0%, var(--brand-red) 50%,
+        var(--br-yellow) 50%, var(--br-yellow) 100%);
+    }
+    .stripe-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 5px; z-index: 100;
+      background: linear-gradient(90deg,
+        var(--br-green)  0%, var(--br-green)  33%,
+        var(--br-yellow) 33%, var(--br-yellow) 66%,
+        var(--br-blue)   66%, var(--br-blue)   100%);
+    }
+
+    /* ===== FIELD LINES OVERLAY ===== */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0px, transparent 80px,
+        rgba(0, 156, 59, 0.025) 80px, rgba(0, 156, 59, 0.025) 160px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== FLOATING BACKGROUND BALLS ===== */
+    .bg-ball {
+      position: fixed;
+      font-size: clamp(1.2rem, 3vw, 2.5rem);
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      from { transform: translateY(110vh) rotate(0deg); }
+      to   { transform: translateY(-10vh)  rotate(720deg); }
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 5vw, 2rem);
+      max-width: 960px;
+      width: 100%;
+    }
+
+    /* ===== LOGO ===== */
+    .logo-wrapper {
+      margin-bottom: 1.8rem;
+    }
+    .logo-wrapper img {
+      max-width: clamp(120px, 22vw, 210px);
+      height: auto;
+      filter: drop-shadow(0 0 18px rgba(151,17,13,0.7));
+    }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,215,0,0.08);
+      border: 1px solid rgba(255,215,0,0.2);
+      border-radius: 999px;
+      padding: 0.3rem 1.1rem;
+      font-size: clamp(0.65rem, 1.5vw, 0.78rem);
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--br-yellow);
+      margin-bottom: 1.2rem;
+    }
+
+    /* ===== HEADING ===== */
+    .heading {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.2rem, 7vw, 5.5rem);
+      line-height: 1;
+      color: #fff;
+      letter-spacing: 4px;
+      margin-bottom: 0.4rem;
+    }
+    .heading span.accent {
+      color: var(--br-yellow);
+      text-shadow: 0 0 30px rgba(255,215,0,0.45);
+    }
+
+    .subheading {
+      font-size: clamp(0.7rem, 1.8vw, 0.95rem);
+      color: var(--brand-gray);
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      margin-bottom: 2.8rem;
+    }
+
+    /* ===== BALL ICON ===== */
+    .ball-icon {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      display: inline-block;
+      animation: ballBounce 1.8s ease-in-out infinite;
+      margin-bottom: 1.4rem;
+    }
+    @keyframes ballBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-18px) rotate(180deg); }
+    }
+
+    /* ===== COUNTDOWN ROW ===== */
+    .countdown {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: clamp(0.4rem, 1.5vw, 1.5rem);
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* flip-card shell */
+    .time-card {
+      position: relative;
+      width: clamp(68px, 14vw, 145px);
+      height: clamp(80px, 16vw, 165px);
+      border-radius: 14px;
+      background: linear-gradient(175deg, #260d0a 0%, var(--card-bg) 100%);
+      border: 1.5px solid var(--card-border);
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,0.6),
+        0 0 30px rgba(151,17,13,0.35),
+        0 14px 40px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* centre divider line */
+    .time-card::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 50% 0;
+      border-bottom: 1.5px solid rgba(0,0,0,0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* top-half subtle tint */
+    .time-card::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 50% 0;
+      background: rgba(0,0,0,0.18);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .time-number {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.8rem, 9vw, 7.5rem);
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 0 14px rgba(255,215,0,0.18);
+      position: relative;
+      z-index: 3;
+      transition: transform 0.05s;
+    }
+
+    .time-number.flash {
+      animation: numFlip 0.35s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes numFlip {
+      0%   { transform: scaleY(1);   opacity: 1; }
+      40%  { transform: scaleY(0.1); opacity: 0.4; }
+      100% { transform: scaleY(1);   opacity: 1; }
+    }
+
+    .time-label {
+      margin-top: 0.65rem;
+      font-size: clamp(0.55rem, 1.3vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--brand-gray);
+    }
+
+    /* ===== COLON SEPARATOR ===== */
+    .sep {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(2.5rem, 8vw, 6.5rem);
+      color: var(--brand-red);
+      line-height: 1;
+      padding-bottom: 1.9rem; /* align with card centre */
+      animation: blink 1s step-start infinite;
+      user-select: none;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    /* ===== EVENT INFO ===== */
+    .event-info {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem 1.4rem;
+      color: var(--brand-gray);
+      font-size: clamp(0.65rem, 1.4vw, 0.88rem);
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .event-info .highlight {
+      color: var(--br-yellow);
+    }
+
+    /* ===== GOAL MESSAGE (shown when timer ends) ===== */
+    .goal-message {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .goal-text {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(3.5rem, 12vw, 9rem);
+      color: var(--br-yellow);
+      text-shadow: 0 0 50px rgba(255,215,0,0.9);
+      animation: celebrate 0.45s ease-in-out infinite alternate;
+      letter-spacing: 6px;
+    }
+    .goal-sub {
+      font-size: clamp(1rem, 3vw, 1.8rem);
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+    @keyframes celebrate {
+      from { transform: scale(1)    rotate(-2deg); }
+      to   { transform: scale(1.06) rotate(2deg); }
+    }
+
+    /* ===== GLOW RING (decorative) ===== */
+    .glow-ring {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: clamp(300px, 70vw, 700px);
+      height: clamp(300px, 70vw, 700px);
+      border-radius: 50%;
+      border: 1px solid rgba(151,17,13,0.12);
+      box-shadow: 0 0 120px rgba(151,17,13,0.06) inset;
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative stripes -->
+  <div class="stripe-top"></div>
+  <div class="stripe-bottom"></div>
+  <div class="glow-ring"></div>
+
+  <!-- Floating background balls -->
+  <span class="bg-ball" style="left:4%;  animation-duration:17s; animation-delay:0s">⚽</span>
+  <span class="bg-ball" style="left:14%; animation-duration:22s; animation-delay:-6s">⚽</span>
+  <span class="bg-ball" style="left:28%; animation-duration:19s; animation-delay:-11s">⚽</span>
+  <span class="bg-ball" style="left:45%; animation-duration:25s; animation-delay:-4s">⚽</span>
+  <span class="bg-ball" style="left:60%; animation-duration:15s; animation-delay:-9s">⚽</span>
+  <span class="bg-ball" style="left:74%; animation-duration:21s; animation-delay:-2s">⚽</span>
+  <span class="bg-ball" style="left:88%; animation-duration:18s; animation-delay:-14s">⚽</span>
+  <span class="bg-ball" style="left:96%; animation-duration:24s; animation-delay:-7s">⚽</span>
+
+  <!-- Main content -->
+  <div class="container">
+
+    <!-- Logo -->
+    <div class="logo-wrapper">
+      <img src="assets/LogoContar.png" alt="Logo Contar" />
+    </div>
+
+    <!-- Badge -->
+    <div class="badge">🏆 FIFA World Cup 2026 🏆</div>
+
+    <!-- Bouncing ball -->
+    <div class="ball-icon">⚽</div>
+
+    <!-- Title -->
+    <h1 class="heading">FESTA <span class="accent">COPA DO MUNDO</span></h1>
+    <p class="subheading">Contagem regressiva para o apito inicial</p>
+
+    <!-- Countdown blocks -->
+    <div class="countdown" id="countdown">
+
+      <div class="time-block">
+        <div class="time-card">
+          <span class="time-number" id="days">00</span>
+        </div>
+        <span class="time-label">Dias</span>
+      </div>
+
+      <div class="sep">:</div>
+
+      <div class="time-block">
+        <div class="time-card">
+          <span class="time-number" id="hours">00</span>
+        </div>
+        <span class="time-label">Horas</span>
+      </div>
+
+      <div class="sep">:</div>
+
+      <div class="time-block">
+        <div class="time-card">
+          <span class="time-number" id="minutes">00</span>
+        </div>
+        <span class="time-label">Minutos</span>
+      </div>
+
+      <div class="sep">:</div>
+
+      <div class="time-block">
+        <div class="time-card">
+          <span class="time-number" id="seconds">00</span>
+        </div>
+        <span class="time-label">Segundos</span>
+      </div>
+
+    </div><!-- /countdown -->
+
+    <!-- Shown when timer reaches zero -->
+    <div class="goal-message" id="goalMessage">
+      <div class="goal-text">🇧🇷 GOOOL! 🏆</div>
+      <div class="goal-sub">É HOJE! BORA BRASIL!</div>
+    </div>
+
+    <!-- Event info row -->
+    <div class="event-info">
+      <span>🗓️ <span class="highlight" id="eventDateDisplay"></span></span>
+      <span>🕐 <span class="highlight" id="eventTimeDisplay"></span> (Horário de Brasília)</span>
+      <span>🇧🇷 Brasil</span>
+    </div>
+
+  </div><!-- /container -->
+
+  <script>
+    // =============================================================
+    //  ⚽  CONFIGURAÇÃO DA DATA DA FESTA  ⚽
+    //
+    //  Informe a data e hora no horário de Brasília (GMT-3).
+    //  Formato: "YYYY-MM-DDTHH:MM:SS"
+    //
+    //  Exemplo: festa no dia 14/06/2026 às 15h00 de Brasília
+    //  → "2026-06-14T15:00:00"
+    // =============================================================
+    const FESTA_DATA_BRASILIA = "2026-06-14T15:00:00";
+
+    // O sufixo "-03:00" garante a conversão correta para UTC,
+    // independente do fuso do servidor (GMT+0) ou do navegador do usuário.
+    const TARGET_DATE = new Date(FESTA_DATA_BRASILIA + "-03:00");
+    // =============================================================
+
+    // --- Exibir data/hora formatada na linha de informações ---
+    document.getElementById("eventDateDisplay").textContent =
+      TARGET_DATE.toLocaleDateString("pt-BR", {
+        day: "2-digit", month: "long", year: "numeric",
+        timeZone: "America/Sao_Paulo"
+      });
+
+    document.getElementById("eventTimeDisplay").textContent =
+      TARGET_DATE.toLocaleTimeString("pt-BR", {
+        hour: "2-digit", minute: "2-digit",
+        timeZone: "America/Sao_Paulo"
+      });
+
+    // --- Helper: padding zero ---
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    // --- Helper: anima troca de número ---
+    function flash(el, value) {
+      const formatted = pad(value);
+      if (el.textContent === formatted) return;
+      el.textContent = formatted;
+      el.classList.remove("flash");
+      void el.offsetWidth; // force reflow
+      el.classList.add("flash");
+    }
+
+    // --- Elementos do DOM ---
+    const daysEl      = document.getElementById("days");
+    const hoursEl     = document.getElementById("hours");
+    const minutesEl   = document.getElementById("minutes");
+    const secondsEl   = document.getElementById("seconds");
+    const countdownEl = document.getElementById("countdown");
+    const goalEl      = document.getElementById("goalMessage");
+
+    // --- Tick principal ---
+    function tick() {
+      const diff = TARGET_DATE - Date.now();
+
+      if (diff <= 0) {
+        countdownEl.style.display = "none";
+        goalEl.style.display      = "flex";
+        return;
+      }
+
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+
+      flash(daysEl,    d);
+      flash(hoursEl,   h);
+      flash(minutesEl, m);
+      flash(secondsEl, s);
+    }
+
+    tick();
+    setInterval(tick, 500);
+  </script>
+
+</body>
+</html>
