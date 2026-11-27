@@ -94,14 +94,22 @@
     .year text {
       font-family: 'Montserrat', sans-serif;
       font-weight: 500;
+    }
+    /* A Montserrat do Google Fonts é variável: os algarismos são feitos de
+       traços sobrepostos, e um contorno simples mostraria as linhas internas
+       nas junções. Por isso o traço tem o dobro da espessura e a máscara
+       #yearOutside esconde a metade que cai dentro do algarismo; sobra só o
+       contorno externo, limpo (0.55 de espessura visível). */
+    .year .year-stroke {
       fill: none;
       stroke: url(#goldStroke);
-      stroke-width: 0.55;
+      stroke-width: 1.1;
       stroke-linejoin: round;
       stroke-dasharray: 520;
       stroke-dashoffset: 520;
     }
-    .ready .year text { animation: drawYear 3.6s cubic-bezier(.45, 0, .2, 1) 0.2s forwards; }
+    .year .year-mask { fill: #000; stroke: none; }
+    .ready .year .year-stroke { animation: drawYear 3.6s cubic-bezier(.45, 0, .2, 1) 0.2s forwards; }
     @keyframes drawYear { to { stroke-dashoffset: 0; } }
 
     /* ===== CONTEÚDO ===== */
@@ -432,7 +440,7 @@
       .gold-text, .num.tick { animation: none !important; }
       .celebrate.enter > * { opacity: 1 !important; transform: none !important; animation: none !important; }
       .reveal { opacity: 1; transform: none; animation: none !important; }
-      .year text { stroke-dashoffset: 0; animation: none !important; }
+      .year .year-stroke { stroke-dashoffset: 0; animation: none !important; }
       .content::before { transform: none; animation: none !important; }
     }
   </style>
@@ -454,9 +462,16 @@
           <animateTransform attributeName="gradientTransform" type="translate"
                             from="0 0" to="280 0" dur="9s" repeatCount="indefinite" />
         </linearGradient>
+        <!-- Deixa visível só o que fica FORA do algarismo (ver .year-stroke no CSS) -->
+        <mask id="yearOutside" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"
+              x="-20" y="-130" width="330" height="180">
+          <rect x="-20" y="-130" width="330" height="180" fill="#fff" />
+          <text class="year-mask" x="0" y="0" font-size="100" textLength="280" lengthAdjust="spacing">2027</text>
+        </mask>
       </defs>
       <g transform="rotate(90)">
-        <text id="yearText" x="0" y="0" font-size="100" textLength="280" lengthAdjust="spacing">2027</text>
+        <text id="yearText" class="year-stroke" mask="url(#yearOutside)"
+              x="0" y="0" font-size="100" textLength="280" lengthAdjust="spacing">2027</text>
       </g>
     </svg>
   </aside>
